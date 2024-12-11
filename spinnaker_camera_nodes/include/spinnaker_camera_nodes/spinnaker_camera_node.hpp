@@ -19,16 +19,16 @@
 #include <image_transport/image_transport.hpp>
 #include <rclcpp/publisher.hpp>
 #include <rclcpp/rclcpp.hpp>
-#include <sensor_msgs/msg/camera_info.hpp>
-#include <sensor_msgs/msg/image.hpp>
-
 #include <spinnaker_camera_driver/system_wrapper.hpp>
 #include <spinnaker_camera_nodes/visibility_control.hpp>
 
+#include <sensor_msgs/msg/camera_info.hpp>
+#include <sensor_msgs/msg/image.hpp>
+
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
-#include <mutex>
 
 namespace autoware
 {
@@ -42,8 +42,7 @@ class SPINNAKER_CAMERA_NODES_PUBLIC SpinnakerCameraNode : public ::rclcpp::Node
 public:
   /// ROS 2 parameter contructor.
   /// \param[in] node_options Node options for this node.
-  explicit SpinnakerCameraNode(
-    const rclcpp::NodeOptions & node_options);
+  explicit SpinnakerCameraNode(const rclcpp::NodeOptions & node_options);
 
 private:
   /// A wrapper around a publisher that handles proper multithreading protection.
@@ -51,8 +50,7 @@ private:
 
   /// This funciton is called to publish an image.
   SPINNAKER_CAMERA_NODES_LOCAL void publish_image(
-    std::uint32_t camera_index,
-    std::unique_ptr<sensor_msgs::msg::Image> image);
+    std::uint32_t camera_index, std::unique_ptr<sensor_msgs::msg::Image> image);
 
   /// Helper function to parse camera-related params and create cameras from them.
   SPINNAKER_CAMERA_NODES_LOCAL spinnaker::CameraListWrapper & create_cameras_from_params(
@@ -60,9 +58,7 @@ private:
 
   /// Helper function to create publishers.
   SPINNAKER_CAMERA_NODES_LOCAL std::vector<ProtectedPublisher> create_publishers(
-    ::rclcpp::Node * node,
-    size_t number_of_cameras,
-    bool use_publisher_per_camera);
+    ::rclcpp::Node * node, size_t number_of_cameras, bool use_publisher_per_camera);
 
   std::unique_ptr<spinnaker::SystemWrapper> m_spinnaker_wrapper{};
   std::vector<spinnaker::CameraSettings> m_settings{};
@@ -84,13 +80,15 @@ public:
   void set_publisher(std::shared_ptr<PublisherT> publisher);
 
   /// Co-share ownership of a raw publisher.
-  void set_raw_publisher(std::shared_ptr<RawPublisher> raw_publisher, std::shared_ptr<CalibPublisher> calib_publisher);
+  void set_raw_publisher(
+    std::shared_ptr<RawPublisher> raw_publisher, std::shared_ptr<CalibPublisher> calib_publisher);
 
   /// Set camera info manager.
   void set_camera_info_manager(std::shared_ptr<InfoManagerT> camera_info_manager);
 
   /// Set configuration
-  void set_image_transport_usage_flag(bool use_image_transport) {
+  void set_image_transport_usage_flag(bool use_image_transport)
+  {
     m_use_image_transport = use_image_transport;
   }
 
@@ -103,7 +101,7 @@ private:
   std::shared_ptr<RawPublisher> m_raw_publisher{};
   std::shared_ptr<CalibPublisher> m_calib_publisher{};
   std::shared_ptr<InfoManagerT> m_camera_info_manager{};
-  bool m_use_image_transport{}; // Default to camera publisher if both are set
+  bool m_use_image_transport{};  // Default to camera publisher if both are set
 };
 
 }  // namespace camera

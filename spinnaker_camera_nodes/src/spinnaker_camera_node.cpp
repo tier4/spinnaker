@@ -148,18 +148,14 @@ std::vector<SpinnakerCameraNode::ProtectedPublisher> SpinnakerCameraNode::create
       publishers[i].set_publisher(
         std::make_shared<image_transport::CameraPublisher>(image_transport::create_camera_publisher(
           node, m_settings.at(i).get_camera_name() + "/image_raw", rmw_qos_profile_sensor_data)));
-    }
-    else {
+    } else {
       // Create Raw Publishers when we do not use image_transport
       auto qos = rclcpp::QoS(1);
       publishers[i].set_raw_publisher(
         this->create_publisher<sensor_msgs::msg::Image>(
-            m_settings.at(i).get_camera_name() + "/image_raw", qos
-          ),
-          this->create_publisher<sensor_msgs::msg::CameraInfo>(
-            m_settings.at(i).get_camera_name() + "/camera_info", qos
-          )
-      );
+          m_settings.at(i).get_camera_name() + "/image_raw", qos),
+        this->create_publisher<sensor_msgs::msg::CameraInfo>(
+          m_settings.at(i).get_camera_name() + "/camera_info", qos));
     }
     publishers[i].set_image_transport_usage_flag(m_use_image_transport);
     const auto camera_info_manager = std::make_shared<camera_info_manager::CameraInfoManager>(
@@ -229,8 +225,6 @@ void SpinnakerCameraNode::ProtectedPublisher::publish(
       throw std::runtime_error("Raw Publisher is nullptr, cannot publish.");
     }
   }
-
-  
 }
 
 }  // namespace camera
