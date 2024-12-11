@@ -30,6 +30,8 @@ It supports two ways of configuration:
 ### Configuring publishers
 If `one_publisher_per_camera` is set to `true`, there is going to be as many publishers as there are cameras, publishing on different topics. If set to `false` a single publisher with a single topic will be reused. The messages can be then discriminated on the basis of their `frame_id`. 
 
+if `use_image_transport` is set to `true`, the node will utilize image transport to publish raw images and compressed images. If set to `false`, a single publisher will be used to only publish the raw image topic.
+
 # Related issues
 
 - #395 - Implement ROS 2 node for Spinnaker driver
