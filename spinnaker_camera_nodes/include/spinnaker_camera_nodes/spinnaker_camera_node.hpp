@@ -69,25 +69,41 @@ private:
   std::vector<ProtectedPublisher> m_publishers{};
   bool m_use_publisher_per_camera{};
   bool m_use_camera_timestamp{};
+  bool m_use_image_transport{};
 };
 
 class SpinnakerCameraNode::ProtectedPublisher
 {
   using PublisherT = image_transport::CameraPublisher;
+  using RawPublisher = rclcpp::Publisher<sensor_msgs::msg::Image>;
+  using CalibPublisher = rclcpp::Publisher<sensor_msgs::msg::CameraInfo>;
   using InfoManagerT = camera_info_manager::CameraInfoManager;
 
 public:
   /// Co-share ownership of a rclcpp publisher.
   void set_publisher(std::shared_ptr<PublisherT> publisher);
+
+  /// Co-share ownership of a raw publisher.
+  void set_raw_publisher(std::shared_ptr<RawPublisher> raw_publisher, std::shared_ptr<CalibPublisher> calib_publisher);
+
   /// Set camera info manager.
   void set_camera_info_manager(std::shared_ptr<InfoManagerT> camera_info_manager);
+
+  /// Set configuration
+  void set_image_transport_usage_flag(bool use_image_transport) {
+    m_use_image_transport = use_image_transport;
+  }
+
   /// Publish an image.
   void publish(std::unique_ptr<sensor_msgs::msg::Image> image);
 
 private:
   std::mutex m_publish_mutex{};
   std::shared_ptr<PublisherT> m_publisher{};
+  std::shared_ptr<RawPublisher> m_raw_publisher{};
+  std::shared_ptr<CalibPublisher> m_calib_publisher{};
   std::shared_ptr<InfoManagerT> m_camera_info_manager{};
+  bool m_use_image_transport{}; // Default to camera publisher if both are set
 };
 
 }  // namespace camera
