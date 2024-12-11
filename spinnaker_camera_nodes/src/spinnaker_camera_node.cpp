@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <rclcpp_components/register_node_macro.hpp>
 #include <spinnaker_camera_nodes/spinnaker_camera_node.hpp>
 
 #include <rcutils/logging_macros.h>
+#include <rclcpp_components/register_node_macro.hpp>
 
 #include <algorithm>
 #include <memory>
@@ -153,16 +153,12 @@ std::vector<SpinnakerCameraNode::ProtectedPublisher> SpinnakerCameraNode::create
       // Create Raw Publishers when we do not use image_transport
       auto qos = rclcpp::QoS(1);
       publishers[i].set_raw_publisher(
-        std::make_shared<rclcpp::Publisher<sensor_msgs::msg::Image>>(
-          this->create_publisher<sensor_msgs::msg::Image>(
+        this->create_publisher<sensor_msgs::msg::Image>(
             m_settings.at(i).get_camera_name() + "/image_raw", qos
-          )
-        ),
-        std::make_shared<rclcpp::Publisher<sensor_msgs::msg::CameraInfo>>(
+          ),
           this->create_publisher<sensor_msgs::msg::CameraInfo>(
             m_settings.at(i).get_camera_name() + "/camera_info", qos
           )
-        )
       );
     }
     publishers[i].set_image_transport_usage_flag(m_use_image_transport);
@@ -192,7 +188,7 @@ void SpinnakerCameraNode::ProtectedPublisher::set_publisher(std::shared_ptr<Publ
 }
 
 void SpinnakerCameraNode::ProtectedPublisher::set_raw_publisher(
-  std::shared_ptr<RawPublisher> raw_publisher, std::shared_ptr<CalibPublisher> calib_publisher);
+  std::shared_ptr<RawPublisher> raw_publisher, std::shared_ptr<CalibPublisher> calib_publisher)
 {
   m_raw_publisher = raw_publisher;
   m_calib_publisher = calib_publisher;
@@ -207,7 +203,7 @@ void SpinnakerCameraNode::ProtectedPublisher::set_camera_info_manager(
 void SpinnakerCameraNode::ProtectedPublisher::publish(
   std::unique_ptr<sensor_msgs::msg::Image> image)
 {
-  if (m_publisher && (use_image_transport)) {
+  if (m_publisher && (m_use_image_transport)) {
     const std::lock_guard<std::mutex> lock{m_publish_mutex};
     if (image) {
       std::unique_ptr<sensor_msgs::msg::CameraInfo> camera_info(
@@ -219,7 +215,7 @@ void SpinnakerCameraNode::ProtectedPublisher::publish(
     throw std::runtime_error("Publisher is nullptr, cannot publish.");
   }
 
-  if (m_raw_publisher && (!use_image_transport)) {
+  if (m_raw_publisher && (!m_use_image_transport)) {
     const std::lock_guard<std::mutex> lock{m_publish_mutex};
     if (image) {
       std::unique_ptr<sensor_msgs::msg::CameraInfo> camera_info(
