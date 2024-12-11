@@ -21,7 +21,7 @@
     # Otherwise a single publisher will be reused for all cameras.
     one_publisher_per_camera: false
     use_camera_timestamp: false
-    use_image_tranport: true # it will outputs images and compressed images with image transport; or it will just output raw images
+    use_image_transport: true # it will outputs images and compressed images with image transport; or it will just output raw images
     camera_settings:
       camera_1:
         window_width: 1280
