@@ -203,30 +203,34 @@ void SpinnakerCameraNode::ProtectedPublisher::set_camera_info_manager(
 void SpinnakerCameraNode::ProtectedPublisher::publish(
   std::unique_ptr<sensor_msgs::msg::Image> image)
 {
-  if (m_publisher && (m_use_image_transport)) {
-    const std::lock_guard<std::mutex> lock{m_publish_mutex};
-    if (image) {
-      std::unique_ptr<sensor_msgs::msg::CameraInfo> camera_info(
-        new sensor_msgs::msg::CameraInfo(m_camera_info_manager->getCameraInfo()));
-      camera_info->header = image->header;
-      m_publisher->publish(std::move(image), std::move(camera_info));
+  if (m_use_image_transport) {
+    if (m_publisher) {
+      const std::lock_guard<std::mutex> lock{m_publish_mutex};
+      if (image) {
+        std::unique_ptr<sensor_msgs::msg::CameraInfo> camera_info(
+          new sensor_msgs::msg::CameraInfo(m_camera_info_manager->getCameraInfo()));
+        camera_info->header = image->header;
+        m_publisher->publish(std::move(image), std::move(camera_info));
+      }
+    } else {
+      throw std::runtime_error("Publisher is nullptr, cannot publish.");
     }
   } else {
-    throw std::runtime_error("Publisher is nullptr, cannot publish.");
+    if (m_raw_publisher) {
+      const std::lock_guard<std::mutex> lock{m_publish_mutex};
+      if (image) {
+        std::unique_ptr<sensor_msgs::msg::CameraInfo> camera_info(
+          new sensor_msgs::msg::CameraInfo(m_camera_info_manager->getCameraInfo()));
+        camera_info->header = image->header;
+        m_raw_publisher->publish(*image);
+        m_calib_publisher->publish(*camera_info);
+      }
+    } else {
+      throw std::runtime_error("Raw Publisher is nullptr, cannot publish.");
+    }
   }
 
-  if (m_raw_publisher && (!m_use_image_transport)) {
-    const std::lock_guard<std::mutex> lock{m_publish_mutex};
-    if (image) {
-      std::unique_ptr<sensor_msgs::msg::CameraInfo> camera_info(
-        new sensor_msgs::msg::CameraInfo(m_camera_info_manager->getCameraInfo()));
-      camera_info->header = image->header;
-      m_raw_publisher->publish(*image);
-      m_calib_publisher->publish(*camera_info);
-    }
-  } else {
-    throw std::runtime_error("Publisher is nullptr, cannot publish.");
-  }
+  
 }
 
 }  // namespace camera
