@@ -150,7 +150,7 @@ std::vector<SpinnakerCameraNode::ProtectedPublisher> SpinnakerCameraNode::create
           node, m_settings.at(i).get_camera_name() + "/image_raw", rmw_qos_profile_sensor_data)));
     } else {
       // Create Raw Publishers when we do not use image_transport
-      auto qos = rclcpp::QoS(1);
+      auto qos = rclcpp::SensorDataQoS();
       publishers[i].set_raw_publisher(
         this->create_publisher<sensor_msgs::msg::Image>(
           m_settings.at(i).get_camera_name() + "/image_raw", qos),
